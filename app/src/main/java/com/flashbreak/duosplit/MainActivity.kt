@@ -207,22 +207,22 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
-    private fun makeButton(label: String, primary: Boolean, action: () -> Unit): TextView {
-        return TextView(this).apply {
-            text = label; textSize = 13f; typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
-            setTextColor(if (primary) Color.WHITE else green)
-            background = rounded(if (primary) green else Color.rgb(232, 245, 238), dp(13))
-            setPadding(dp(13), dp(10), dp(13), dp(10))
+        private fun makeButton(label: String, action: () -> Unit) =
+        Button(this).apply {
+            text = label
+            isAllCaps = false
+            textSize = 15f
             setOnClickListener { action() }
         }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
     }
 
-    private fun rounded(color: Int, radius: Int, stroke: Int? = null): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(color); cornerRadius = radius.toFloat()
-            if (stroke != null) setStroke(dp(1), stroke)
-        }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun View.setPadding(all: Int) {
+        setPadding(all, all, all, all)
+    }
 }
