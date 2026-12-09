@@ -1,9 +1,9 @@
-packagee com.flashbreak.duosplit
-import android.content.res.ColorStateList
+package com.flashbreak.duosplit
 
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -53,11 +53,7 @@ class MainActivity : Activity() {
         resolved.mapNotNull { ri ->
             val ai = ri.activityInfo.applicationInfo
             if (ai.packageName == packageName) null else try {
-                LaunchApp(
-                    ri.loadLabel(packageManager).toString(),
-                    ai.packageName,
-                                        ri.loadIcon(packageManager)
-                )
+                LaunchApp(ri.loadLabel(packageManager).toString(), ai.packageName, ri.loadIcon(packageManager))
             } catch (_: Exception) {
                 null
             }
@@ -115,10 +111,7 @@ class MainActivity : Activity() {
             background = rounded(Color.WHITE, dp(14), Color.rgb(230, 237, 233))
             setPadding(dp(14))
         }
-        val infoParams = LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(18)
-        }
-        root.addView(info, infoParams)
+        root.addView(info, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
 
         search = EditText(this).apply {
             hint = if (bangla) "অ্যাপ খুঁজুন..." else "Search installed apps..."
@@ -127,10 +120,7 @@ class MainActivity : Activity() {
             background = rounded(Color.WHITE, dp(14), Color.rgb(230, 237, 233))
             setPadding(dp(14), 0, dp(14), 0)
         }
-        val sparams = LinearLayout.LayoutParams(-1, dp(48)).apply {
-            topMargin = dp(14)
-        }
-        root.addView(search, sparams)
+        root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(14) })
 
         countText = TextView(this).apply {
             textSize = 13f
@@ -146,15 +136,14 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val go = makeButton(
-            if (bangla) "Split Screen শুরু করুন" else "Continue to Split Screen",
-            true
-        ) {
-            continueToSplit()
-        }
-        bottom.addView(go, LinearLayout.LayoutParams(-1, dp(52)))
+        bottom.addView(
+            makeButton(if (bangla) "Split Screen শুরু করুন" else "Continue to Split Screen", true) {
+                continueToSplit()
+            },
+            LinearLayout.LayoutParams(-1, dp(52))
+        )
 
-        val note = TextView(this).apply {
+        bottom.addView(TextView(this).apply {
             text = if (bangla) {
                 "নোট: Split Screen সমর্থন ও চালুর পদ্ধতি ফোনের Android সংস্করণ এবং অ্যাপের ওপর নির্ভর করে।"
             } else {
@@ -164,30 +153,22 @@ class MainActivity : Activity() {
             setTextColor(muted)
             gravity = Gravity.CENTER
             setPadding(0, dp(9), 0, 0)
-        }
-        bottom.addView(note)
+        })
         root.addView(bottom)
-
         setContentView(root)
 
         search.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) 
-            {}
-
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 renderApps(s?.toString().orEmpty())
             }
-
             override fun afterTextChanged(s: Editable?) {}
         })
-
         renderApps("")
     }
-
-    private fun renderApps(query: String) {
+        private fun renderApps(query: String) {
         if (!::listBox.isInitialized) return
         listBox.removeAllViews()
-
         val filtered = allApps.filter {
             it.label.contains(query, true) || it.packageName.contains(query, true)
         }
@@ -214,42 +195,35 @@ class MainActivity : Activity() {
                 isFocusable = true
             }
 
-            val iconView = ImageView(this).apply { setImageDrawable(app.icon) }
-            row.addView(iconView, LinearLayout.LayoutParams(dp(42), dp(42)))
+            row.addView(ImageView(this).apply { setImageDrawable(app.icon) },
+                LinearLayout.LayoutParams(dp(42), dp(42)))
 
             val name = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(11), 0, dp(4), 0)
             }
-
             name.addView(TextView(this).apply {
                 text = app.label
                 textSize = 14f
                 setTextColor(ink)
                 typeface = Typeface.DEFAULT_BOLD
             })
-
             name.addView(TextView(this).apply {
                 text = app.packageName
                 textSize = 10f
                 setTextColor(muted)
             })
-
             row.addView(name, LinearLayout.LayoutParams(0, -2, 1f))
 
             val checked = selected.contains(app.packageName)
-            val tag = TextView(this).apply {
+            row.addView(TextView(this).apply {
                 text = if (checked) "✓" else "+"
                 textSize = 18f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(if (checked) Color.WHITE else green)
                 gravity = Gravity.CENTER
-                background = rounded(
-                    if (checked) green else Color.rgb(235, 246, 240),
-                    dp(20)
-                )
-            }
-            row.addView(tag, LinearLayout.LayoutParams(dp(34), dp(34)))
+                background = rounded(if (checked) green else Color.rgb(235, 246, 240), dp(20))
+            }, LinearLayout.LayoutParams(dp(34), dp(34)))
 
             row.setOnClickListener {
                 if (selected.contains(app.packageName)) {
@@ -257,74 +231,56 @@ class MainActivity : Activity() {
                 } else if (selected.size < 2) {
                     selected.add(app.packageName)
                 } else {
-                    Toast.makeText(
-                        this,
+                    Toast.makeText(this,
                         if (bangla) "সর্বোচ্চ দুটি অ্যাপ নির্বাচন করা যাবে" else "Select only two apps",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                        Toast.LENGTH_SHORT).show()
                 }
                 renderApps(search.text.toString())
             }
 
-            val params = LinearLayout.LayoutParams(-1, dp(66)).apply {
+            listBox.addView(row, LinearLayout.LayoutParams(-1, dp(66)).apply {
                 bottomMargin = dp(8)
-            }
-            listBox.addView(row, params)
+            })
         }
-
-        countText.text =
-            (if (bangla) "নির্বাচিত: " else "Selected: ") + "${selected.size}/2  •  " +
-            (if (bangla) "ইনস্টল করা অ্যাপ: " else "Installed apps: ") + allApps.size
     }
 
     private fun continueToSplit() {
         if (selected.size != 2) {
-            Toast.makeText(
-                this,
+            Toast.makeText(this,
                 if (bangla) "আগে দুটি অ্যাপ নির্বাচন করুন" else "Please select exactly two apps",
-                Toast.LENGTH_SHORT
-            ).show()
+                Toast.LENGTH_SHORT).show()
             return
         }
 
-        val chosen = selected.mapNotNull { pkg ->
-            allApps.find { it.packageName == pkg }
+        val chosen = selected.mapNotNull { pkg -> allApps.find { it.packageName == pkg } }
+        if (chosen.size != 2) {
+            Toast.makeText(this, "Selected app is no longer available", Toast.LENGTH_SHORT).show()
+            return
         }
 
-        val dialog = android.app.AlertDialog.Builder(this)
+        val message = if (bangla) {
+            "নির্বাচিত অ্যাপ:\n1. ${chosen[0].label}\n2. ${chosen[1].label}\n\nAndroid নিজেই Split Screen নিয়ন্ত্রণ করে। প্রথম অ্যাপ খুলুন, Recent Apps স্ক্রিনে যান, অ্যাপ আইকনে চাপ দিয়ে Split Screen নির্বাচন করুন। এরপর দ্বিতীয় অ্যাপ খুলুন।"
+        } else {
+            "Selected apps:\n1. ${chosen[0].label}\n2. ${chosen[1].label}\n\nAndroid controls split screen. Open the first app, open Recents, tap its app icon and choose Split screen. Then open the second app from Recents or the app list. Some apps/devices may not offer this option."
+        }
+
+        android.app.AlertDialog.Builder(this)
             .setTitle(if (bangla) "Split Screen চালু করুন" else "Enter Split Screen")
-            .setMessage(
-                (if (bangla) "নির্বাচিত অ্যাপ:\n" else "Selected apps:\n") +
-                "1. ${chosen.getOrNull(0)?.label}\n2. ${chosen.getOrNull(1)?.label}\n\n" +
-                (if (bangla) {
-                    "Android নিজেই Split Screen নিয়ন্ত্রণ করে। প্রথম অ্যাপ খুলুন, Recent Apps স্ক্রিনে যান, অ্যাপ আইকনে চাপ দিয়ে Split Screen নির্বাচন করুন। এরপর দ্বিতীয় অ্যাপ খুলুন।"
-                } else {
-                    "Android controls split screen. Open the first app, open Recents, tap its app icon and choose Split screen. Then open the second app from Recents or the app list. Some apps/devices may not offer this option."
-                })
-            )
+            .setMessage(message)
             .setNegativeButton(if (bangla) "বাতিল" else "Cancel", null)
             .setPositiveButton(if (bangla) "প্রথম অ্যাপ খুলুন" else "Open first app") { _, _ ->
                 try {
                     val launch = packageManager.getLaunchIntentForPackage(chosen[0].packageName)
-                    if (launch != null) {
-                        startActivity(launch)
-                    } else {
-                        Toast.makeText(this, "Unable to launch app", Toast.LENGTH_SHORT).show()
-                    }
+                    if (launch != null) startActivity(launch)
+                    else Toast.makeText(this, "Unable to launch app", Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) {
                     Toast.makeText(this, "This app could not be opened", Toast.LENGTH_SHORT).show()
                 }
             }
-            .create()
-
-        dialog.show()
+            .show()
     }
 
-    private fun makeButton(
-        label: String,
-        primary: Boolean,
-        action: () -> Unit
-    ): Button {
+    private fun makeButton(label: String, primary: Boolean, action: () -> Unit): Button {
         return Button(this).apply {
             text = label
             isAllCaps = false
@@ -340,22 +296,15 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun rounded(
-        color: Int,
-        radius: Int,
-        strokeColor: Int? = null
-    ): GradientDrawable {
+    private fun rounded(color: Int, radius: Int, strokeColor: Int? = null): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
             cornerRadius = radius.toFloat()
-            if (strokeColor != null) {
-                setStroke(dp(1), strokeColor)
-            }
+            if (strokeColor != null) setStroke(dp(1), strokeColor)
         }
     }
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun View.setPadding(all: Int) {
         setPadding(all, all, all, all)
