@@ -1,5 +1,5 @@
-import android.content.res.ColorStateList
 packagee com.flashbreak.duosplit
+import android.content.res.ColorStateList
 
 import android.app.Activity
 import android.content.Intent
